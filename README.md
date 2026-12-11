@@ -21,13 +21,13 @@ Works with the records of any list: the starter lists (Contacts, Organizations, 
 - **Create** - Create a record with field values, assigned users, messaging channels and links to other records
 - **Get** - Get a record by ID, optionally with its linked records
 - **Get Many** - Search, filter (every field, including calculated ones, plus Created At, Updated At and Assigned To), sort and page through the records of a list
-- **Update** - Set, append to or clear field values; change assigned users, channels and links. **Append** adds text after the current value of a Text or Formatted text field (Markdown for Formatted text) and never conflicts with a concurrent edit
+- **Update** - Set, append to or clear field values; change assigned users, channels and links. **Append** adds text on a new line after the current value of a Text or Formatted text field (a new paragraph, in Markdown, for Formatted text) and never conflicts with a concurrent edit
 - **Delete** - Move a record (with its sub-list rows and cascaded records) to Trash, where it stays restorable for 30 days; returns the `trashBatchId`. **Delete Permanently** deletes it at once and erases its values from history
 - **Restore** - Restore a record from Trash, by record ID or by the `trashBatchId` of its delete
 
 With **Simplify** on (the default), records are returned as `{ id, listId, list, version, createdAt, updatedAt, assignedUserIds, fields: { "<Field name>": <value> } }`: choice fields return option labels, currency fields `{ value, currency }`, date ranges `{ start, end }` and Formatted text plain text. Turn it off for the raw API response with typed values keyed by field ID.
 
-Values are entered as text: choice fields take the option label (or ID), multiple values are comma-separated, date ranges use `start,end`, currency accepts `120.50 EUR`, and Formatted text takes plain text (blank lines separate paragraphs). A JSON object with a `kind` property (for example `{"kind":"decimal","value":"10","currency":null}`) is sent unchanged.
+Values are entered as text: choice fields take the option label (or ID), multiple values are comma-separated, date ranges use `start,end`, currency accepts `120.50 EUR`, and Formatted text takes plain text (blank lines separate paragraphs). Address fields take one line such as `Hauptstr. 1, 10115 Berlin, DE` (street, postal code and city, optional two-letter country) or a JSON object with `street`, `line2`, `postalCode`, `city`, `region` and `countryCode`. File fields take the IDs of files already uploaded to Customermates, comma-separated (for example the IDs a Get of another record returns). A JSON object with a `kind` property (for example `{"kind":"decimal","value":"10","currency":null}`) is sent unchanged.
 
 ### List
 
@@ -107,14 +107,19 @@ To use this node, you need a Customermates API key.
 
 ### Prerequisites
 
-1. Sign up for a Customermates account at [https://customermates.com](https://customermates.com)
-2. Navigate to your account settings to generate an API key
+1. A Customermates workspace: Cloud at [https://customermates.com](https://customermates.com), or your own self-hosted instance
+2. An API key: in Customermates open **Settings > Connections > API keys** and create one (your role needs API access)
 
 ### Setup
 
 1. In n8n, add the Customermates credentials
-2. Enter your API key in the credentials form
-3. The credentials will be automatically authenticated with Customermates
+2. Enter your API key
+3. **Base URL**: keep `https://customermates.com` for Cloud. For a self-hosted instance enter the address you open in the browser, the same value as its `BASE_URL` (for example `https://crm.example.com`, or `http://customermates-app:4000` when n8n runs in the same Docker network). The field is required; an empty value is refused instead of falling back to Cloud, so a self-hosted key is never sent to another instance
+4. Save: n8n tests the credentials against `<Base URL>/api/v1/model/read`
+
+### Self-hosted
+
+Everything works against a self-hosted Community Edition the same way, except Messaging and Social Relation operations: they are Cloud features and a self-hosted instance refuses them with "Messaging is available on Customermates Cloud". The trigger needs the instance to reach n8n's webhook URL; a self-hosted instance allows private addresses for webhooks by default.
 
 For more information about Customermates API keys, visit the [Customermates documentation](https://customermates.com).
 
@@ -127,7 +132,7 @@ For more information about Customermates API keys, visit the [Customermates docu
 ## Usage
 
 1. Add the Customermates node to your workflow
-2. Configure the Customermates credentials with your API key
+2. Configure the Customermates credentials with your API key and Base URL
 3. Select the resource (Record, List, Trash, Messaging, or Social Relation) and operation; for records, pick the list
 4. Fill in the required fields for your selected operation
 5. Execute the workflow
@@ -143,7 +148,7 @@ For more information about Customermates API keys, visit the [Customermates docu
 
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 - [Customermates Website](https://customermates.com)
-- [Customermates API Documentation](https://customermates.com/openapi.json)
+- [Customermates API Documentation](https://customermates.com/docs/openapi); every instance also serves its OpenAPI document at `<Base URL>/api/v1/openapi`
 - [n8n Documentation](https://docs.n8n.io/)
 
 ## About Customermates

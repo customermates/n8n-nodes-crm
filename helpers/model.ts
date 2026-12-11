@@ -19,7 +19,9 @@ export type ValueType =
 	| 'phone'
 	| 'url'
 	| 'member'
-	| 'channels';
+	| 'channels'
+	| 'file'
+	| 'address';
 
 export type ModelType = {
 	id: string;
@@ -227,6 +229,82 @@ function parseJsonValue(raw: string): TypedValue | null {
 	}
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ADDRESS_PARTS = ['street', 'line2', 'postalCode', 'city', 'region', 'countryCode'] as const;
+
+/**
+ * File fields take the IDs of files already uploaded to Customermates (from a Get of another record or the
+ * file upload API), separated by commas or new lines.
+ */
+export function fileValue(raw: string): TypedValue {
+	const ids = listOf(raw, /[\n,]/);
+	const invalid = ids.filter((id) => !UUID.test(id));
+	if (ids.length === 0 || invalid.length > 0) {
+		throw new Error(
+			`File fields take Customermates file IDs separated by commas; "${invalid[0] ?? raw.trim()}" is not a file ID.`,
+		);
+	}
+	return { kind: 'file', value: ids.map((id) => id.toLowerCase()) };
+}
+
+/**
+ * Address fields take either an object with the parts street, line2, postalCode, city, region and countryCode,
+ * or one line such as "Hauptstr. 1, 10115 Berlin, DE": the first part is the street, a part that starts with
+ * digits is the postal code followed by the city, and a trailing two-letter part is the country.
+ */
+export function addressValue(raw: string | IDataObject): TypedValue {
+	const value: IDataObject = {};
+	if (typeof raw === 'object') {
+		for (const part of ADDRESS_PARTS) {
+			const entry = raw[part];
+			if (typeof entry === 'string' && entry.trim() !== '') value[part] = entry.trim();
+		}
+	} else {
+		const parts = listOf(raw, /[\n,]/);
+		const last = parts[parts.length - 1];
+		if (parts.length > 1 && last && /^[A-Za-z]{2}$/.test(last)) {
+			value.countryCode = last;
+			parts.pop();
+		}
+		let placeIndex = -1;
+		let place: { postalCode: string; city: string } | null = null;
+		for (let index = parts.length - 1; index > 0 && !place; index--) {
+			place = postalCodeAndCity(parts[index]);
+			placeIndex = index;
+		}
+		if (place) {
+			value.postalCode = place.postalCode;
+			value.city = place.city;
+			parts.splice(placeIndex, 1);
+		} else if (parts.length > 1) {
+			value.city = parts.pop();
+		}
+		if (parts.length > 0) value.street = parts.shift();
+		if (parts.length > 0) value.line2 = parts.join(', ');
+	}
+	if (typeof value.countryCode === 'string') {
+		value.countryCode = value.countryCode.toLowerCase();
+	}
+	if (Object.keys(value).length === 0) {
+		throw new Error(
+			'Address fields take parts such as "Hauptstr. 1, 10115 Berlin, DE" or a JSON object of the parts.',
+		);
+	}
+	return { kind: 'address', value };
+}
+
+/** "10115 Berlin" or "SW1A 2AA London": the leading words that contain a digit are the postal code. */
+function postalCodeAndCity(part: string): { postalCode: string; city: string } | null {
+	const words = part.split(/\s+/);
+	let count = 0;
+	while (count < words.length && /\d/.test(words[count])) count++;
+	const postalCode = words.slice(0, count).join(' ');
+	if (count === 0 || count === words.length || postalCode.replace(/\s/g, '').length < 3) {
+		return null;
+	}
+	return { postalCode, city: words.slice(count).join(' ') };
+}
+
 function optionId(field: Pick<ModelField, 'options'>, raw: string): string {
 	const value = raw.trim();
 	const option =
@@ -274,7 +352,8 @@ export function toTypedValue(
 		return null;
 	}
 	if (typeof raw === 'object') {
-		return typeof (raw as IDataObject).kind === 'string' ? (raw as TypedValue) : null;
+		if (typeof (raw as IDataObject).kind === 'string') return raw as TypedValue;
+		return field.valueType === 'address' ? addressValue(raw as IDataObject) : null;
 	}
 	const text = String(raw);
 	if (text.trim() === '') {
@@ -286,6 +365,19 @@ export function toTypedValue(
 		return json;
 	}
 	switch (field.valueType) {
+		case 'file':
+			return fileValue(text);
+		case 'address': {
+			const trimmed = text.trim();
+			if (trimmed.startsWith('{')) {
+				try {
+					return addressValue(JSON.parse(trimmed) as IDataObject);
+				} catch {
+					// Not JSON after all: read it as one line.
+				}
+			}
+			return addressValue(text);
+		}
 		case 'richText':
 			return { kind: 'richText', documentJson: paragraphsDocument(text) };
 		case 'boolean':

@@ -546,7 +546,17 @@ function fieldAssignments(
 		} else if (entry.mode === 'clear') {
 			assignments.push({ fieldId: field.id, value: null });
 		} else {
-			assignments.push({ fieldId: field.id, value: toTypedValue(field, entry.value) });
+			let value: ReturnType<typeof toTypedValue>;
+			try {
+				value = toTypedValue(field, entry.value);
+			} catch (error) {
+				throw new NodeOperationError(
+					context.getNode(),
+					`Field "${field.label}": ${(error as Error).message}`,
+					{ itemIndex },
+				);
+			}
+			assignments.push({ fieldId: field.id, value });
 		}
 	}
 	return assignments;

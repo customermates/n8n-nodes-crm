@@ -3,6 +3,7 @@ node_modules
 .tmp
 tmp
 dist
+.test-dist
 coverage
 npm-debug.log*
 yarn.lock
