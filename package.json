@@ -32,6 +32,7 @@
 		"dev": "n8n-node dev",
 		"lint": "n8n-node lint",
 		"lint:fix": "n8n-node lint --fix",
+		"test": "rm -rf .test-dist && tsc -p tsconfig.test.json && node --test \"test/*.test.cjs\"",
 		"format": "prettier --write \"**/*.{ts,js,json,md}\"",
 		"format:check": "prettier --check \"**/*.{ts,js,json,md}\"",
 		"release": "release-it",

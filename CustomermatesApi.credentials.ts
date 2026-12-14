@@ -30,10 +30,11 @@ export class CustomermatesApi implements ICredentialType {
 			displayName: 'Base URL',
 			name: 'baseURL',
 			type: 'string',
+			required: true,
 			default: BASE_URL,
-			placeholder: 'https://customermates.com',
+			placeholder: 'https://crm.example.com',
 			description:
-				'Base URL of the Customermates instance. Use the default for the hosted Cloud, or your own URL for self-hosted (e.g. https://crm.example.com).',
+				'Address of your Customermates instance. Keep https://customermates.com for Cloud; for self-hosted enter the address you open in the browser (its BASE_URL), e.g. https://crm.example.com.',
 		},
 	];
 
@@ -48,7 +49,8 @@ export class CustomermatesApi implements ICredentialType {
 
 	test: ICredentialTestRequest = {
 		request: {
-			baseURL: '={{$credentials.baseURL || "https://customermates.com"}}',
+			// No fallback host: an empty Base URL fails the test instead of sending the key to another instance.
+			baseURL: '={{$credentials.baseURL}}',
 			// Any authenticated member may read the record model; /users/me needs the users permission.
 			method: 'POST',
 			url: '/api/v1/model/read',

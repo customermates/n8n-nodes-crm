@@ -7,9 +7,30 @@ import type {
 	INodeExecutionData,
 	JsonObject,
 } from 'n8n-workflow';
-import { NodeApiError } from 'n8n-workflow';
+import { NodeApiError, NodeOperationError } from 'n8n-workflow';
 
+/** Visible default of the credential's Base URL field (the hosted Cloud). Never used as a silent fallback. */
 export const BASE_URL = 'https://customermates.com';
+
+export const MISSING_BASE_URL_MESSAGE =
+	'Set the Base URL of your Customermates instance in the credential (https://customermates.com for Cloud, your own address for self-hosted).';
+
+/**
+ * The instance address from the credential, without trailing slashes. An empty value is refused instead of
+ * falling back to the hosted Cloud, so an API key of a self-hosted instance is never sent anywhere else.
+ */
+export function resolveBaseUrl(value: unknown): string {
+	const baseUrl = typeof value === 'string' ? value.trim().replace(/\/+$/, '') : '';
+	if (!baseUrl) {
+		throw new Error(MISSING_BASE_URL_MESSAGE);
+	}
+	if (!/^https?:\/\/[^\s/]+/i.test(baseUrl)) {
+		throw new Error(
+			`The Base URL "${baseUrl}" is not an http(s) address. ${MISSING_BASE_URL_MESSAGE}`,
+		);
+	}
+	return baseUrl;
+}
 
 export type ApiContext = IExecuteFunctions | ILoadOptionsFunctions | IHookFunctions;
 
@@ -25,7 +46,12 @@ export async function apiRequest<T = IDataObject>(
 	body?: IDataObject,
 ): Promise<T> {
 	const credentials = await context.getCredentials('customermatesApi');
-	const baseURL = ((credentials.baseURL as string) || BASE_URL).replace(/\/+$/, '');
+	let baseURL: string;
+	try {
+		baseURL = resolveBaseUrl(credentials.baseURL);
+	} catch (error) {
+		throw new NodeOperationError(context.getNode(), (error as Error).message);
+	}
 
 	try {
 		return await context.helpers.httpRequest({
