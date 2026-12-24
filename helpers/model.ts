@@ -1,4 +1,4 @@
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import type { IDataObject, IExecuteFunctions } from 'n8n-workflow';
 import { NodeOperationError, sleep } from 'n8n-workflow';
 import type { ApiContext } from './api';
@@ -150,9 +150,9 @@ export function requireField(
 }
 
 /**
- * Idempotency key for one record write. It is derived from the execution, node, run and item, so a
- * retried node run replays the stored result instead of writing twice; outside an execution
- * (no execution ID) it falls back to a random key.
+ * Idempotency key for one record write. It is derived from the instance, the execution and its start
+ * time, the node, run and item, so a retried node run replays the stored result instead of writing
+ * twice; outside an execution (no execution ID) it falls back to a random key.
  */
 export function idempotencyKey(
 	context: IExecuteFunctions,
@@ -165,10 +165,18 @@ export function idempotencyKey(
 	}
 	const node = context.getNode();
 	const runIndex = Number(context.evaluateExpression('{{ $runIndex }}', itemIndex)) || 0;
-	return `n8n:${executionId}:${node.id ?? node.name}:${runIndex}:${itemIndex}:${operation}`.slice(
-		0,
-		200,
-	);
+	const parts = [
+		context.getInstanceId(),
+		// Execution IDs start again in a new database. Older n8n versions have no execution context.
+		context.getExecutionContext?.()?.establishedAt ?? null,
+		executionId,
+		node.id ?? node.name,
+		runIndex,
+		itemIndex,
+		operation,
+	];
+	// Hashed because the API accepts at most 200 characters.
+	return `n8n:${createHash('sha256').update(JSON.stringify(parts)).digest('hex')}`;
 }
 
 const TEXT_TYPES: ValueType[] = ['text', 'richText', 'email', 'phone', 'url'];

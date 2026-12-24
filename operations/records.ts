@@ -72,7 +72,9 @@ const identitiesOption: INodeProperties = {
 						{ name: 'Google', value: 'google' },
 						{ name: 'Instagram', value: 'instagram' },
 						{ name: 'LinkedIn', value: 'linkedin' },
+						{ name: 'Messenger', value: 'facebook' },
 						{ name: 'Outlook', value: 'outlook' },
+						{ name: 'Phone', value: 'phone' },
 						{ name: 'Telegram', value: 'telegram' },
 						{ name: 'WhatsApp', value: 'whatsapp' },
 					],
@@ -86,7 +88,7 @@ const identitiesOption: INodeProperties = {
 					default: '',
 					required: true,
 					description:
-						'The channel address: email address, phone number (WhatsApp), or handle (LinkedIn, Instagram, Telegram)',
+						'The channel address: email address, phone number in international format (Phone, WhatsApp), or handle (LinkedIn, Instagram, Telegram, Messenger)',
 				},
 				{
 					displayName: 'Messaging ID',
