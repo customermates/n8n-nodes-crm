@@ -25,9 +25,7 @@ export function resolveBaseUrl(value: unknown): string {
 		throw new Error(MISSING_BASE_URL_MESSAGE);
 	}
 	if (!/^https?:\/\/[^\s/]+/i.test(baseUrl)) {
-		throw new Error(
-			`The Base URL "${baseUrl}" is not an http(s) address. ${MISSING_BASE_URL_MESSAGE}`,
-		);
+		throw new Error(`The Base URL is not an http(s) address. ${MISSING_BASE_URL_MESSAGE}`);
 	}
 	return baseUrl;
 }

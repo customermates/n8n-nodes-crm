@@ -6,5 +6,11 @@
 		"sourceMap": false,
 		"incremental": false
 	},
-	"include": ["helpers/**/*", "operations/**/*", "CustomermatesApi.credentials.ts", "package.json"]
+	"include": [
+		"helpers/**/*",
+		"operations/**/*",
+		"CustomermatesApi.credentials.ts",
+		"CustomermatesTrigger.node.ts",
+		"package.json"
+	]
 }
