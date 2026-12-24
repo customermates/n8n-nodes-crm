@@ -96,7 +96,7 @@ const identitiesOption: INodeProperties = {
 					type: 'string',
 					default: '',
 					description:
-						'Provider-internal ID needed to start chats on LinkedIn, Telegram and Instagram. Without it the channel is view-only.',
+						'Provider-internal ID used to start chats on LinkedIn, Telegram, Instagram and Messenger. If empty, Customermates looks it up from the handle when a chat is started.',
 				},
 				{
 					displayName: 'Display Name',

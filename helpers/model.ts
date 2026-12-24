@@ -151,8 +151,8 @@ export function requireField(
 
 /**
  * Idempotency key for one record write. It is derived from the instance, the execution and its start
- * time, the node, run and item, so a retried node run replays the stored result instead of writing
- * twice; outside an execution (no execution ID) it falls back to a random key.
+ * time, the node, run and item, so a retried node run never writes twice; outside an execution
+ * (no execution ID) it falls back to a random key.
  */
 export function idempotencyKey(
 	context: IExecuteFunctions,
@@ -167,7 +167,7 @@ export function idempotencyKey(
 	const runIndex = Number(context.evaluateExpression('{{ $runIndex }}', itemIndex)) || 0;
 	const parts = [
 		context.getInstanceId(),
-		// Execution IDs start again in a new database. Older n8n versions have no execution context.
+		// Execution IDs start again in a new database. n8n before 1.121 has no execution context.
 		context.getExecutionContext?.()?.establishedAt ?? null,
 		executionId,
 		node.id ?? node.name,
