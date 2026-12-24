@@ -13,7 +13,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 This package is not in n8n's list of verified community nodes. That has two effects:
 
 - You need a self-hosted n8n. n8n Cloud installs verified community nodes only.
-- **n8n 3** refuses to install or update unverified community nodes by default. Set `N8N_UNVERIFIED_PACKAGES_ENABLED=true` on your n8n instance to install or update this one. Set it before you upgrade from n8n 2 as well: [n8n's 3.0 breaking changes](https://docs.n8n.io/changelog/v30-breaking-changes) say that installed ones stop loading without it.
+- **n8n 3** refuses to install or update unverified community nodes by default. Set `N8N_UNVERIFIED_PACKAGES_ENABLED=true` on your n8n instance to install or update this one. Set it before you upgrade from n8n 2 as well: n8n's [3.0 breaking changes](https://docs.n8n.io/changelog/v30-breaking-changes) announce that installed unverified nodes stop loading without it.
 
 ## Operations
 
@@ -30,9 +30,9 @@ Works with the records of every list in your workspace, such as Contacts or Deal
 - **Delete** - Move a record (with its sub-list rows and cascaded records) to Trash, where it stays restorable for 30 days; returns the `trashBatchId`. **Delete Permanently** deletes it at once and erases its values from history
 - **Restore** - Restore a record from Trash, by record ID or by the `trashBatchId` of its delete
 
-With **Simplify** on (the default), records are returned as `{ id, listId, list, version, createdAt, updatedAt, assignedUserIds, fields: { "<Field name>": <value> } }`: choice fields return option labels, currency fields `{ value, currency }`, date ranges `{ start, end }` and Formatted text plain text. Turn it off for the raw API response with typed values keyed by field ID.
+With **Simplify** on (the default), records are returned as `{ id, listId, list, version, createdAt, updatedAt, assignedUserIds, fields: { "<Field name>": <value> } }`, plus `links` when you include linked records and `channels` when the record has them: choice fields return option labels, currency fields `{ value, currency }`, date ranges `{ start, end }` and Formatted text plain text. Turn it off for the raw API response with typed values keyed by field ID.
 
-Values are entered as text: choice fields take the option label (or ID), multiple values are comma-separated, date ranges use `start,end`, currency accepts `120.50 EUR`, and Formatted text takes plain text (blank lines separate paragraphs). Address fields take one line such as `Hauptstr. 1, 10115 Berlin, DE` (street, postal code and city, optional two-letter country) or a JSON object with `street`, `line2`, `postalCode`, `city`, `region` and `countryCode`. File fields take the IDs of files already uploaded to Customermates, comma-separated (for example the IDs a Get of another record returns). A JSON object with a `kind` property (for example `{"kind":"decimal","value":"10","currency":null}`) is sent unchanged.
+Values are entered as text: choice fields take the option label (or ID), multiple values are comma-separated (in a Text field with several values, one per line), date ranges use `start,end`, currency accepts `120.50 EUR`, and Formatted text takes plain text (blank lines separate paragraphs). Address fields take one line such as `Hauptstr. 1, 10115 Berlin, DE` (street, postal code and city, optional two-letter country) or a JSON object with `street`, `line2`, `postalCode`, `city`, `region` and `countryCode`. File fields take the IDs of files already uploaded to Customermates, comma-separated (for example the IDs a Get of another record returns). Except in Text, Formatted text and URL fields, a JSON object with a `kind` property (for example `{"kind":"decimal","value":"10","currency":null}`) is sent unchanged.
 
 ### List
 
@@ -123,7 +123,7 @@ To use this node, you need a Customermates API key.
 
 1. In n8n, add the Customermates credentials
 2. Enter your API key
-3. **Base URL**: keep `https://customermates.com` for Cloud. For a self-hosted instance enter the address you open in the browser, the same value as its `BASE_URL` (for example `https://crm.example.com`, or `http://customermates-app:4000` when n8n runs in the same Docker network). The field is required; an empty value is refused instead of falling back to Cloud, so a self-hosted key is never sent to another instance
+3. **Base URL**: keep `https://customermates.com` for Cloud. For a self-hosted instance enter the address you open in the browser, the same value as its `BASE_URL` (for example `https://crm.example.com`). If n8n runs in the same Docker network, you can enter `http://customermates-app:4000` here instead; leave the instance's `BASE_URL` as it is. The field is required; an empty value is refused instead of falling back to Cloud, so a self-hosted key is never sent to another instance
 4. Save: n8n tests the credentials against `<Base URL>/api/v1/model/read`
 
 For more about API keys, see the [Customermates documentation](https://customermates.com/docs/api-keys).
@@ -132,7 +132,7 @@ For more about API keys, see the [Customermates documentation](https://customerm
 
 Record, List and Trash operations and the record events of the trigger work with Customermates Cloud and with a self-hosted Community Edition. The self-hosted instance must be able to reach n8n's webhook URL; it allows private addresses for webhooks by default.
 
-Messaging and Social Relation operations and the messaging, calendar and social trigger events need accounts connected in Customermates Cloud, from the Pro plan. A self-hosted instance has no connected accounts: **Get Connected Accounts** returns an empty list and the other operations fail, most of them with "Messaging is available on Customermates Cloud".
+Messaging and Social Relation operations and the messaging, calendar and social trigger events need accounts connected in Customermates Cloud, from the Pro plan. A self-hosted instance has no connected accounts: **Get Connected Accounts** returns an empty list and the other operations fail, most of them with "Messaging is available on Customermates Cloud (Pro plan or higher)".
 
 On Customermates Cloud the trigger needs a plan with webhooks. The Free plan has none; see [n8n on the Free plan](https://customermates.com/docs/n8n#n8n-on-the-free-plan) and the [pricing page](https://customermates.com/pricing).
 

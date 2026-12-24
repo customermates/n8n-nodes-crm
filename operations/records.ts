@@ -46,7 +46,7 @@ const valueOption: INodeProperties = {
 	type: 'string',
 	default: '',
 	description:
-		'The value as text. Choice fields take the option label, multiple values are comma-separated, date ranges use "start,end", currency accepts "120.50 EUR", and Formatted text takes plain text (paragraphs separated by blank lines). A JSON object with a "kind" property is sent unchanged.',
+		'The value as text. Choice fields take the option label, multiple values are comma-separated (one per line in Text fields), date ranges use "start,end", currency accepts "120.50 EUR", and Formatted text takes plain text (paragraphs separated by blank lines). Except in Text, Formatted text and URL fields, a JSON object with a "kind" property is sent unchanged.',
 };
 
 const identitiesOption: INodeProperties = {
