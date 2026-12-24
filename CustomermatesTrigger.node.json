@@ -1,5 +1,5 @@
 {
-	"node": "@customermates/n8n-nodes-crm-customermates-trigger",
+	"node": "@customermates/n8n-nodes-crm.customermatesTrigger",
 	"nodeVersion": "1.0",
 	"codexVersion": "1.0",
 	"categories": ["Sales"],

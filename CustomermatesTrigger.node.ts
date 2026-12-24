@@ -28,7 +28,8 @@ export class CustomermatesTrigger implements INodeType {
 		},
 		inputs: [],
 		outputs: [NodeConnectionTypes.Main],
-		usableAsTool: true,
+		// A trigger cannot run as an AI tool; the pinned linter still asks for the property.
+		usableAsTool: undefined,
 		credentials: [
 			{
 				name: 'customermatesApi',
@@ -187,7 +188,10 @@ export class CustomermatesTrigger implements INodeType {
 						return false;
 					}
 					return true;
-				} catch {
+				} catch (error) {
+					this.logger.warn(
+						`Customermates webhook ${webhookData.webhookId as string} could not be read, trying to register a new one: ${(error as Error).message}`,
+					);
 					return false;
 				}
 			},
@@ -237,7 +241,10 @@ export class CustomermatesTrigger implements INodeType {
 				if (webhookData.webhookId) {
 					try {
 						await apiRequest(this, 'DELETE', `/webhooks/${webhookData.webhookId}`);
-					} catch {
+					} catch (error) {
+						this.logger.error(
+							`Customermates webhook ${webhookData.webhookId as string} could not be removed: ${(error as Error).message}`,
+						);
 						return false;
 					}
 					delete webhookData.webhookId;

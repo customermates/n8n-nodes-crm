@@ -1,7 +1,7 @@
 {
 	"name": "@customermates/n8n-nodes-crm",
-	"version": "2.0.0",
-	"description": "n8n community node package for Customermates CRM - Modern CRM for small businesses with configurable lists (contacts, organizations, deals, services, tasks and your own), Trash, record webhooks, and messaging (email, LinkedIn, WhatsApp)",
+	"version": "2.0.1",
+	"description": "n8n community node for Customermates, the source-available CRM for client follow-up: records of every list, Trash and record events; messaging and social operations need Customermates Cloud",
 	"license": "MIT",
 	"homepage": "https://customermates.com",
 	"keywords": [
@@ -15,7 +15,6 @@
 		"services",
 		"automation",
 		"workflow",
-		"gdpr",
 		"small-business"
 	],
 	"author": {
